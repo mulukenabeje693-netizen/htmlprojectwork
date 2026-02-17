@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mekdela Amba University Dormitory Management</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; padding: 0; background-color: RED; }
+    nav { background: #333; color: #fff; padding: 10px; display: flex; flex-wrap: wrap; }
+    nav a { color: YELLOW; margin: 0 10px; text-decoration: none; padding: 6px 10px; border-radius: 4px; }
+    nav a.active, nav a:hover { background: #555; }
+    header { padding: 20px; text-align: center; background: #004080; color: white; }
+    header img { max-width: 120px; display: block; margin: 0 auto 10px auto; }
+    .container { max-width: 800px; margin: 20px auto; padding: 20px; background: #fff; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); display: none; }
+    .container.active { display: block; }
+    .media { text-align: center; margin: 20px 0; }
+    .media img, .media video { max-width: 90%; border-radius: 8px; }
+    form { display: flex; flex-direction: column; }
+    input, textarea, select, button { margin: 10px 0; padding: 10px; font-size: 16px; border-radius: 4px; border: 1px solid #ccc; }
+    button { background: #004080; color: #fff; border: none; cursor: pointer; font-weight: bold; }
+    button:hover { background: #003060; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
+    th { background: #004080; color: white; }
+    .message { margin-top: 10px; padding: 10px; border-radius: 4px; }
+    .success { background-color: #d4edda; color: #155724; }
+    .error { background-color: #f8d7da; color: #721c24; }
+    #edit-student-modal { display: none; background:#eee; padding:20px; border-radius:8px; margin:10px 0; }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="#home" class="nav-link active">Home</a>
+  <a href="#about" class="nav-link">About</a>
+  <a href="#contact" class="nav-link">Contact</a>
+  <a href="#list-students" class="nav-link">List Students</a>
+  <a href="#register-student" class="nav-link">Register Student</a>
+  <a href="#add-dorm" class="nav-link">Add Dorm</a>
+  <a href="#assign-dorm" class="nav-link">Assign Dorm</a>
+  <a href="#check-attendance" class="nav-link">Check Attendance</a>
+  <a href="#view-attendance" class="nav-link">View Attendance Report</a>
+</nav>
+
+<header>
+  <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/44/Placeholder_logo.png/200px-Placeholder_logo.png" alt="University Logo" />
+  <h1>Mekdela Amba University Dormitory Management</h1>
+</header>
+
+<div class="container active" id="home">
+  <h2>Welcome</h2>
+  <p>Manage your dormitory efficiently with student registration, dorm assignments, and attendance tracking.</p>
+  <div class="media">
+    <img src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=800&q=80" alt="Dormitory Photo" />
+    <div style="color:#555; margin-top:8px;">Sample Dormitory Photo</div>
+  </div>
+  <div class="media">
+    <video controls poster="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=800&q=80">
+      <source src="https://www.w3schools.com/html/mov_bbb.mp4" type="video/mp4">
+      Your browser does not support the video tag.
+    </video>
+    <div style="color:#555; margin-top:8px;">Dormitory Introduction Video</div>
+  </div>
+</div>
+
+<div class="container" id="about">
+  <h2>About us</h2>
+  <p>This system helps in managing dormitory allocations and student attendance for Mekdela Amba University.</p>
+</div>
+
+<div class="container" id="contact">
+  <h2>Contact Us</h2>
+  <p>
+    Mekdela Amba University<br>
+    Dormitory Management Office<br>
+    Phone: +251-11-123-4567<br>
+    Email: dormitory@mau.edu.et<br>
+    Address: P.O. Box 1234, Mekdela Amba, Ethiopia
+  </p>
+</div>
+
+<div class="container" id="list-students">
+  <h2>List of Students</h2>
+  <table id="students-table">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Batch</th>
+        <th>Department</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+</div>
+
+<div class="container" id="register-student">
+  <h2>Register Student</h2>
+  <form id="register-student-form">
+    <input type="text" id="reg-student-name" placeholder="Full Name" required pattern="^[A-Za-z ]{3,}$" minlength="3" />
+    <input type="text" id="reg-student-id" placeholder="Student ID (7+ digits)" required pattern="^\d{7,}$" minlength="7" maxlength="20" />
+    <input type="number" id="reg-student-batch" placeholder="Batch (Year)" min="2000" max="2100" required />
+    <input type="text" id="reg-student-department" placeholder="Department" required pattern="^[A-Za-z]{3,}$" minlength="3" />
+    <button type="submit">Register Student</button>
+  </form>
+  <div id="register-msg"></div>
+</div>
+
+<div id="edit-student-modal">
+  <h3>Edit Student</h3>
+  <form id="edit-student-form">
+    <input type="hidden" id="edit-student-original-id" />
+    <input type="text" id="edit-student-id" placeholder="Student ID (7+ digits)" required pattern="^\d{7,}$" minlength="7" maxlength="20" />
+    <input type="text" id="edit-student-name" placeholder="Full Name" required pattern="^[A-Za-z ]{3,}$" minlength="3" />
+    <input type="number" id="edit-student-batch" placeholder="Batch (Year)" min="2000" max="2100" required />
+    <input type="text" id="edit-student-department" placeholder="Department" required pattern="^[A-Za-z]{3,}$" minlength="3" />
+    <button type="submit">Save Changes</button>
+    <button type="button" onclick="closeEditStudent()">Cancel</button>
+  </form>
+  <div id="edit-student-msg"></div>
+</div>
+
+<div class="container" id="add-dorm">
+  <h2>Add Dorm Room</h2>
+  <form id="add-dorm-form">
+    <input type="text" id="room-number" placeholder="Room Number (at least 2 digits, digits only)" required pattern="^\d{2,}$" minlength="2" />
+    <input type="text" id="block-number" placeholder="Block Number (at least 3 characters and 3 digits, alphanumeric)" required pattern="^(?=(?:[^0-9]*[0-9]){3,})[A-Za-z0-9]{3,}$" minlength="3" />
+    <button type="submit">Add Dorm</button>
+  </form>
+  <div id="dorm-msg"></div>
+  <h3>Existing Dorm Rooms</h3>
+  <table id="dorm-rooms-table">
+    <thead>
+      <tr><th>Block</th><th>Room Number</th><th>Assigned Students</th></tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+</div>
+
+<div class="container" id="assign-dorm">
+  <h2>Assign Dorm to Student</h2>
+  <form id="assign-dorm-form">
+    <select id="assign-student" required>
+      <option value="" disabled selected>Select Student</option>
+    </select>
+    <select id="assign-block" required>
+      <option value="" disabled selected>Select Block</option>
+    </select>
+    <select id="assign-room" required disabled>
+      <option value="" disabled selected>Select Room</option>
+    </select>
+    <button type="submit">Assign Dorm</button>
+  </form>
+  <div id="assign-msg"></div>
+  <h3>Current Assignments</h3>
+  <table id="assignments-table">
+    <thead>
+      <tr><th>Student ID</th><th>Name</th><th>Block</th><th>Room</th><th>Action</th></tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+</div>
+
+<div class="container" id="check-attendance">
+  <h2>Check Attendance</h2>
+  <form id="attendance-form">
+    <select id="attendance-student" required>
+      <option value="" disabled selected>Select Student</option>
+    </select>
+    <input type="date" id="attendance-date" required max="" />
+    <label>
+      Present: <input type="checkbox" id="attendance-present" />
+    </label>
+    <button type="submit">Save Attendance</button>
+  </form>
+  <div id="attendance-msg"></div>
+</div>
+
+<div class="container" id="view-attendance">
+  <h2>Attendance Report</h2>
+  <input type="date" id="report-date" max="" />
+  <button id="load-report-btn">Load Report</button>
+  <div id="report-msg"></div>
+  <table id="attendance-report-table">
+    <thead>
+      <tr><th>Student ID</th><th>Name</th><th>Block</th><th>Room</th><th>Present</th></tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+</div>
+
+<script>
+  // Data keys for localStorage
+  const STORAGE_KEYS = {
+    STUDENTS: 'mau_students',
+    DORMS: 'mau_dorms',
+    ASSIGNMENTS: 'mau_assignments',
+    ATTENDANCE: 'mau_attendance'
+  };
+
+  function getData(key) {
+    return JSON.parse(localStorage.getItem(key) || (key === STORAGE_KEYS.ASSIGNMENTS || key === STORAGE_KEYS.ATTENDANCE ? '{}' : '[]'));
+  }
+  function saveData(key, data) {
+    localStorage.setItem(key, JSON.stringify(data));
+  }
+
+  // Navigation handling
+  const navLinks = document.querySelectorAll('nav a');
+  const sections = document.querySelectorAll('.container');
+  function showSection(id) {
+    sections.forEach(s => s.id === id ? s.classList.add('active') : s.classList.remove('active'));
+    navLinks.forEach(link => link.classList.toggle('active', link.getAttribute('href') === '#' + id));
+    if (id === 'list-students') renderStudentList();
+    else if (id === 'add-dorm') renderDormRooms();
+    else if (id === 'assign-dorm') prepareAssignDorm();
+    else if (id === 'check-attendance') prepareAttendanceForm();
+    else if (id === 'view-attendance') clearAttendanceReport();
+    else if (id === 'register-student') document.getElementById('register-msg').innerHTML = '';
+  }
+  navLinks.forEach(link => {
+    link.addEventListener('click', e => {
+      e.preventDefault();
+      const target = link.getAttribute('href').substring(1);
+      showSection(target);
+      history.pushState(null, '', '#' + target);
+    });
+  });
+  window.addEventListener('popstate', () => {
+    const hash = location.hash.substring(1) || 'home';
+    showSection(hash);
+  });
+  showSection(location.hash.substring(1) || 'home');
+
+  // Register Student with enhanced validation
+  document.getElementById('register-student-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const name = document.getElementById('reg-student-name').value.trim();
+    const id = document.getElementById('reg-student-id').value.trim();
+    const batch = document.getElementById('reg-student-batch').value.trim();
+    const department = document.getElementById('reg-student-department').value.trim();
+    const msgDiv = document.getElementById('register-msg');
+
+    if (!/^[A-Za-z ]{3,}$/.test(name)) {
+      msgDiv.innerHTML = '<div class="message error">Name must be at least 3 characters and contain only letters and spaces.</div>';
+      return;
+    }
+    if (!/^\d{7,}$/.test(id)) {
+      msgDiv.innerHTML = '<div class="message error">Student ID must be at least 7 digits and digits only.</div>';
+      return;
+    }
+    if (!batch || isNaN(batch) || batch < 2000 || batch > 2100) {
+      msgDiv.innerHTML = '<div class="message error">Batch must be a year between 2000 and 2100.</div>';
+      return;
+    }
+    if (!/^[A-Za-z]{3,}$/.test(department)) {
+      msgDiv.innerHTML = '<div class="message error">Department must be at least 3 letters and contain only letters.</div>';
+      return;
+    }
+    let students = getData(STORAGE_KEYS.STUDENTS);
+    if (students.find(s => s.id === id)) {
+      msgDiv.innerHTML = '<div class="message error">Student ID already exists.</div>';
+      return;
+    }
+    students.push({ id, name, batch, department });
+    saveData(STORAGE_KEYS.STUDENTS, students);
+    msgDiv.innerHTML = '<div class="message success">Student registered successfully!</div>';
+    this.reset();
+    if(document.getElementById('list-students').classList.contains('active')) renderStudentList();
+    if(document.getElementById('assign-dorm').classList.contains('active')) prepareAssignDorm();
+    if(document.getElementById('check-attendance').classList.contains('active')) prepareAttendanceForm();
+  });
+
+  // Student list rendering with Edit and Delete button
+  function renderStudentList() {
+    const students = getData(STORAGE_KEYS.STUDENTS);
+    const tbody = document.querySelector('#students-table tbody');
+    if (students.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="5">No students registered.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = students.map(s => `
+      <tr>
+        <td>${s.id}</td>
+        <td>${s.name}</td>
+        <td>${s.batch}</td>
+        <td>${s.department}</td>
+        <td>
+          <button onclick="editStudent('${s.id}')">Edit</button>
+          <button onclick="deleteStudent('${s.id}')">Delete</button>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  // Edit Student Modal Logic
+  window.editStudent = function(studentId) {
+    const students = getData(STORAGE_KEYS.STUDENTS);
+    const s = students.find(st => st.id === studentId);
+    if (!s) return;
+    document.getElementById('edit-student-original-id').value = s.id;
+    document.getElementById('edit-student-id').value = s.id;
+    document.getElementById('edit-student-name').value = s.name;
+    document.getElementById('edit-student-batch').value = s.batch;
+    document.getElementById('edit-student-department').value = s.department;
+    document.getElementById('edit-student-modal').style.display = 'block';
+    document.getElementById('edit-student-msg').innerHTML = '';
+  };
+
+  function closeEditStudent() {
+    document.getElementById('edit-student-modal').style.display = 'none';
+  }
+
+  document.getElementById('edit-student-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const origId = document.getElementById('edit-student-original-id').value;
+    const id = document.getElementById('edit-student-id').value.trim();
+    const name = document.getElementById('edit-student-name').value.trim();
+    const batch = document.getElementById('edit-student-batch').value.trim();
+    const department = document.getElementById('edit-student-department').value.trim();
+    const msgDiv = document.getElementById('edit-student-msg');
+
+    if (!/^\d{7,}$/.test(id)) {
+      msgDiv.innerHTML = '<div class="message error">Student ID must be at least 7 digits and digits only.</div>';
+      return;
+    }
+    if (!/^[A-Za-z ]{3,}$/.test(name)) {
+      msgDiv.innerHTML = '<div class="message error">Name must be at least 3 characters and contain only letters and spaces.</div>';
+      return;
+    }
+    if (!batch || isNaN(batch) || batch < 2000 || batch > 2100) {
+      msgDiv.innerHTML = '<div class="message error">Batch must be a year between 2000 and 2100.</div>';
+      return;
+    }
+    if (!/^[A-Za-z]{3,}$/.test(department)) {
+      msgDiv.innerHTML = '<div class="message error">Department must be at least 3 letters and contain only letters.</div>';
+      return;
+    }
+    let students = getData(STORAGE_KEYS.STUDENTS);
+    // Prevent duplicate ID except for self
+    if (students.find(s => s.id === id && s.id !== origId)) {
+      msgDiv.innerHTML = '<div class="message error">Student ID already exists.</div>';
+      return;
+    }
+    // Update student
+    students = students.map(s => s.id === origId ? { id, name, batch, department } : s);
+    saveData(STORAGE_KEYS.STUDENTS, students);
+
+    // Update assignments and attendance keys if ID changed
+    if (id !== origId) {
+      let assignments = getData(STORAGE_KEYS.ASSIGNMENTS);
+      if (assignments[origId]) {
+        assignments[id] = assignments[origId];
+        delete assignments[origId];
+        saveData(STORAGE_KEYS.ASSIGNMENTS, assignments);
+      }
+      let attendance = getData(STORAGE_KEYS.ATTENDANCE);
+      Object.keys(attendance).forEach(date => {
+        if (attendance[date][origId]) {
+          attendance[date][id] = attendance[date][origId];
+          delete attendance[date][origId];
+        }
+      });
+      saveData(STORAGE_KEYS.ATTENDANCE, attendance);
+    }
+    msgDiv.innerHTML = '<div class="message success">Student updated successfully!</div>';
+    setTimeout(() => {
+      closeEditStudent();
+      if(document.getElementById('list-students').classList.contains('active')) renderStudentList();
+      if(document.getElementById('assign-dorm').classList.contains('active')) prepareAssignDorm();
+      if(document.getElementById('check-attendance').classList.contains('active')) prepareAttendanceForm();
+    }, 800);
+  });
+
+  window.deleteStudent = function(studentId) {
+    if (!confirm('Are you sure you want to delete this student?')) return;
+    let students = getData(STORAGE_KEYS.STUDENTS);
+    students = students.filter(s => s.id !== studentId);
+    saveData(STORAGE_KEYS.STUDENTS, students);
+    // Remove assignment and attendance
+    let assignments = getData(STORAGE_KEYS.ASSIGNMENTS);
+    if (assignments[studentId]) {
+      delete assignments[studentId];
+      saveData(STORAGE_KEYS.ASSIGNMENTS, assignments);
+    }
+    let attendance = getData(STORAGE_KEYS.ATTENDANCE);
+    Object.keys(attendance).forEach(date => {
+      if (attendance[date][studentId]) delete attendance[date][studentId];
+    });
+    saveData(STORAGE_KEYS.ATTENDANCE, attendance);
+    renderStudentList();
+    prepareAssignDorm();
+    prepareAttendanceForm();
+  };
+
+  // Add Dorm Room
+  document.getElementById('add-dorm-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const room = document.getElementById('room-number').value.trim();
+    const block = document.getElementById('block-number').value.trim();
+    const msgDiv = document.getElementById('dorm-msg');
+    if (!/^\d{2,}$/.test(room)) {
+      msgDiv.innerHTML = '<div class="message error">Room number must be at least 2 digits.</div>';
+      return;
+    }
+    if (!/^(?=(?:[^0-9]*[0-9]){3,})[A-Za-z0-9]{3,}$/.test(block)) {
+      msgDiv.innerHTML = '<div class="message error">Block number must be at least 3 characters and contain at least 3 digits.</div>';
+      return;
+    }
+    let dorms = getData(STORAGE_KEYS.DORMS);
+    if (dorms.find(d => d.block === block && d.room === room)) {
+      msgDiv.innerHTML = '<div class="message error">This dorm room already exists.</div>';
+      return;
+    }
+    dorms.push({ block, room });
+    saveData(STORAGE_KEYS.DORMS, dorms);
+    msgDiv.innerHTML = '<div class="message success">Dorm room added successfully!</div>';
+    this.reset();
+    renderDormRooms();
+    prepareAssignDorm();
+  });
+
+  function renderDormRooms() {
+    const dorms = getData(STORAGE_KEYS.DORMS);
+    const assignments = getData(STORAGE_KEYS.ASSIGNMENTS);
+    const tbody = document.querySelector('#dorm-rooms-table tbody');
+    if (dorms.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="3">No dorm rooms added.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = dorms.map(d => {
+      // Count assigned students
+      let count = 0;
+      Object.values(assignments).forEach(a => {
+        if (a.block === d.block && a.room === d.room) count++;
+      });
+      return `<tr>
+        <td>${d.block}</td>
+        <td>${d.room}</td>
+        <td>${count}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  // Prepare Assign Dorm Form
+  function prepareAssignDorm() {
+    const students = getData(STORAGE_KEYS.STUDENTS);
+    const dorms = getData(STORAGE_KEYS.DORMS);
+    const assignments = getData(STORAGE_KEYS.ASSIGNMENTS);
+    const studentSelect = document.getElementById('assign-student');
+    const blockSelect = document.getElementById('assign-block');
+    const roomSelect = document.getElementById('assign-room');
+    const msgDiv = document.getElementById('assign-msg');
+
+    // Populate students (only unassigned)
+    studentSelect.innerHTML = '<option value="" disabled selected>Select Student</option>' +
+      students.filter(s => !assignments[s.id]).map(s => `<option value="${s.id}">${s.name} (${s.id})</option>`).join('');
+    // Populate blocks
+    let blocks = [...new Set(dorms.map(d => d.block))];
+    blockSelect.innerHTML = '<option value="" disabled selected>Select Block</option>' +
+      blocks.map(b => `<option value="${b}">${b}</option>`).join('');
+    // Reset room select
+    roomSelect.innerHTML = '<option value="" disabled selected>Select Room</option>';
+    roomSelect.disabled = true;
+
+    // When block changes, populate rooms
+    blockSelect.onchange = function() {
+      const selectedBlock = blockSelect.value;
+      const rooms = dorms.filter(d => d.block === selectedBlock).map(d => d.room);
+      roomSelect.innerHTML = '<option value="" disabled selected>Select Room</option>';
+      rooms.forEach(room => {
+        // Count assigned students for this room
+        let count = 0;
+        Object.values(assignments).forEach(a => {
+          if (a.block === selectedBlock && a.room === room) count++;
+        });
+        let disabled = count >= 6 ? 'disabled' : '';
+        roomSelect.innerHTML += `<option value="${room}" ${disabled}>${room} (${count}/6 assigned)</option>`;
+      });
+      roomSelect.disabled = false;
+    };
+
+    renderAssignmentsTable();
+    msgDiv.innerHTML = '';
+  }
+
+  // Assign Dorm to Student (enforce max 6 per room)
+  document.getElementById('assign-dorm-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const studentId = document.getElementById('assign-student').value;
+    const block = document.getElementById('assign-block').value;
+    const room = document.getElementById('assign-room').value;
+    const msgDiv = document.getElementById('assign-msg');
+    let assignments = getData(STORAGE_KEYS.ASSIGNMENTS);
+
+    // Count how many students are already assigned to this block/room
+    let count = 0;
+    Object.values(assignments).forEach(a => {
+      if (a.block === block && a.room === room) count++;
+    });
+
+    // ENFORCE: Only 6 students per room
+    if (count >= 6) {
+      msgDiv.innerHTML = '<div class="message error">This room already has 6 students assigned. Please choose another room.</div>';
+      return;
+    }
+
+    // Check if student is already assigned
+    if (assignments[studentId]) {
+      msgDiv.innerHTML = '<div class="message error">Student is already assigned to a room. Remove or change assignment first.</div>';
+      return;
+    }
+
+    // Assign student
+    assignments[studentId] = { block, room };
+    saveData(STORAGE_KEYS.ASSIGNMENTS, assignments);
+    msgDiv.innerHTML = '<div class="message success">Dorm assigned successfully!</div>';
+    this.reset();
+    prepareAssignDorm();
+  });
+
+  function renderAssignmentsTable() {
+    const assignments = getData(STORAGE_KEYS.ASSIGNMENTS);
+    const students = getData(STORAGE_KEYS.STUDENTS);
+    const tbody = document.querySelector('#assignments-table tbody');
+    if (Object.keys(assignments).length === 0) {
+      tbody.innerHTML = '<tr><td colspan="5">No assignments yet.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = Object.entries(assignments).map(([id, a]) => {
+      const s = students.find(s => s.id === id);
+      return `<tr>
+        <td>${id}</td>
+        <td>${s ? s.name : '-'}</td>
+        <td>${a.block}</td>
+        <td>${a.room}</td>
+        <td><button onclick="removeAssignment('${id}')">Remove</button></td>
+      </tr>`;
+    }).join('');
+  }
+
+  window.removeAssignment = function(studentId) {
+    let assignments = getData(STORAGE_KEYS.ASSIGNMENTS);
+    if (assignments[studentId]) {
+      delete assignments[studentId];
+      saveData(STORAGE_KEYS.ASSIGNMENTS, assignments);
+      prepareAssignDorm();
+    }
+  };
+
+  // Attendance Form
+  function prepareAttendanceForm() {
+    const students = getData(STORAGE_KEYS.STUDENTS);
+    const attendanceStudent = document.getElementById('attendance-student');
+    attendanceStudent.innerHTML = '<option value="" disabled selected>Select Student</option>' +
+      students.map(s => `<option value="${s.id}">${s.name} (${s.id})</option>`).join('');
+    document.getElementById('attendance-date').value = '';
+    document.getElementById('attendance-date').max = new Date().toISOString().split('T')[0];
+    document.getElementById('attendance-present').checked = false;
+    document.getElementById('attendance-msg').innerHTML = '';
+  }
+
+  document.getElementById('attendance-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const studentId = document.getElementById('attendance-student').value;
+    const date = document.getElementById('attendance-date').value;
+    const present = document.getElementById('attendance-present').checked;
+    const msgDiv = document.getElementById('attendance-msg');
+    if (!date) {
+      msgDiv.innerHTML = '<div class="message error">Please select a date.</div>';
+      return;
+    }
+    let attendance = getData(STORAGE_KEYS.ATTENDANCE);
+    if (!attendance[date]) attendance[date] = {};
+    attendance[date][studentId] = present;
+    saveData(STORAGE_KEYS.ATTENDANCE, attendance);
+    msgDiv.innerHTML = '<div class="message success">Attendance saved!</div>';
+    this.reset();
+    prepareAttendanceForm();
+  });
+
+  // Attendance Report
+  function clearAttendanceReport() {
+    document.getElementById('report-date').value = '';
+    document.getElementById('report-date').max = new Date().toISOString().split('T')[0];
+    document.getElementById('attendance-report-table').querySelector('tbody').innerHTML = '';
+    document.getElementById('report-msg').innerHTML = '';
+  }
+
+  document.getElementById('load-report-btn').addEventListener('click', function() {
+    const date = document.getElementById('report-date').value;
+    const attendance = getData(STORAGE_KEYS.ATTENDANCE);
+    const assignments = getData(STORAGE_KEYS.ASSIGNMENTS);
+    const students = getData(STORAGE_KEYS.STUDENTS);
+    const tbody = document.getElementById('attendance-report-table').querySelector('tbody');
+    if (!date) {
+      document.getElementById('report-msg').innerHTML = '<div class="message error">Please select a date.</div>';
+      tbody.innerHTML = '';
+      return;
+    }
+    if (!attendance[date]) {
+      document.getElementById('report-msg').innerHTML = '<div class="message error">No attendance data for this date.</div>';
+      tbody.innerHTML = '';
+      return;
+    }
+    document.getElementById('report-msg').innerHTML = '';
+    tbody.innerHTML = students.map(s => {
+      const assign = assignments[s.id] || { block: '-', room: '-' };
+      const present = attendance[date][s.id] === true ? 'Yes' : 'No';
+      return `<tr>
+        <td>${s.id}</td>
+        <td>${s.name}</td>
+        <td>${assign.block}</td>
+        <td>${assign.room}</td>
+        <td>${present}</td>
+      </tr>`;
+    }).join('');
+  });
+</script>
+</body>
+</html>
